@@ -1,10 +1,12 @@
-# OpenCode Bar
+# OpenTouchBar
 
 Live OpenCode activity on the MacBook Pro Touch Bar.
 
 ```
 📁 dsh +2 · ◌ thinking 7s · 5H 3% W 3% M 9% · 📁 · 19:24
 ```
+
+![OpenTouchBar on a MacBook Pro Touch Bar, mid-session](docs/images/touchbar-in-action.jpg)
 
 The bar is built from [MTMR](https://github.com/Toxblh/MTMR) widgets: a small
 [OpenCode plugin](opencode-touchbar.ts) publishes what every session is doing to a handful of files,
@@ -39,8 +41,8 @@ machine.
 ## Install
 
 ```sh
-git clone https://github.com/shad0wbitt/Opencode-Bar
-cd Opencode-Bar
+git clone https://github.com/shad0wbitt/OpenTouchBar
+cd OpenTouchBar
 bash install-mtmr.sh
 ```
 
@@ -125,6 +127,12 @@ your own widget:
 - MTMR's **Customize Touch Bar…** editor rewrites the preset with its own serializer and drops
   action buttons and the clock. Use *Edit Preset File…* (or edit `items.json` directly) and re-run
   `install-mtmr.sh` if something is lost.
+
+## Screenshots
+
+| Layout in MTMR | A widget's script | Close up |
+|---|---|---|
+| ![MTMR layout editor showing the installed preset](docs/images/mtmr-layout.png) | ![Shell script button running state.sh](docs/images/mtmr-shell-button.png) | ![Touch Bar close up](docs/images/touchbar-closeup.jpg) |
 
 ## Editing / customising
 
