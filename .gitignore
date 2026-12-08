@@ -1,0 +1,8 @@
+.DS_Store
+build/
+*.log
+node_modules/
+
+# parked native NSTouchBar experiment, not part of this repo
+Sources/
+install-app.sh
