@@ -157,6 +157,104 @@ your own widget:
 | Layout lost after using the customizer | re-run `install-mtmr.sh` |
 | Alert never clears | the prompt was answered elsewhere; stale files expire after 10 minutes |
 
+## Contributing
+
+Issues and pull requests are welcome. The whole surface is small on purpose: one OpenCode plugin that
+publishes state, and shell scripts that render it for MTMR.
+
+### Repo layout
+
+| Path | What it is |
+|---|---|
+| `opencode-touchbar.ts` | OpenCode plugin: tracks sessions, writes `inst.*` / `perm.*` / `alert.*` |
+| `scripts/merge.sh` | build one project list (live instances + session DB, cached) |
+| `scripts/pick.sh` | selected project, else the busiest one |
+| `scripts/state.sh` | activity widget and the "Agent needs you" alert |
+| `scripts/project.sh`, `rows.sh`, `select.sh` | project widget and the group |
+| `scripts/perm.sh`, `reply.sh` | permission buttons and the API call behind them |
+| `scripts/limits.sh` | plan limits widget |
+| `install-mtmr.sh` | deploys scripts, plugin, preset and the login agent |
+
+### Develop and test without committing
+
+1. Clone the repo and run the installer once: `bash install-mtmr.sh`.
+2. Edit scripts in the repo, then copy just the one you are testing:
+   `cp scripts/state.sh ~/.local/share/opencode-touchbar/` — MTMR picks it up at the next refresh.
+3. Run any widget by hand; it is just stdout:
+
+   ```sh
+   bash scripts/state.sh | cat -v      # shows the ANSI colour codes
+   bash scripts/merge.sh               # the merged project list, tab separated
+   bash scripts/rows.sh 0              # one group row
+   ```
+
+   Test them the way MTMR runs them, with a minimal environment:
+
+   ```sh
+   env -i HOME="$HOME" PATH=/usr/bin:/bin /bin/bash scripts/state.sh
+   ```
+4. Plugin changes: copy `opencode-touchbar.ts` to `~/.config/opencode/plugins/` — OpenCode reloads it.
+   Errors show up in `~/.local/share/opencode/log/*.log` as `failed to load plugin`.
+5. Preset changes: edit `~/Library/Application Support/MTMR/items.json` and MTMR reloads on save.
+
+There is no test framework: a widget "test" is running the script and checking the line it prints —
+with no sessions, with one busy session, and with a pending permission.
+
+### Adding a widget
+
+1. Write a script under `scripts/` that prints exactly one line (or nothing).
+2. Follow the script contract, or MTMR will render the word `error`:
+   - `export PATH="/usr/bin:/bin:/usr/sbin:/sbin"` at the top — MTMR is started by `launchd`;
+   - print to stdout, never to stderr;
+   - `exit 0` on every path, and print nothing to hide the widget;
+   - finish well inside the `refreshInterval` you choose (MTMR kills slow scripts).
+3. Add the item to the `items` array in `install-mtmr.sh`, then re-run it.
+4. Document the widget in the table above and in the README section on MTMR behaviour if it uses a
+   new trick (colours, `actions`, `group`, `close`).
+
+### Adding a verb or a state
+
+- New tool → one word: add it to `VERB` (and `ICON`) in `opencode-touchbar.ts`, and to the `case` in
+  `scripts/state.sh` (that file whitelists verbs so raw command text can never reach the bar).
+- New session phase → handle the event in the plugin's switch, then add the mode to `state.sh`.
+- Another client (not OpenCode) → emit the same file format from anything: `name`, `busy`, `mode`,
+  `label`, `since`, `duration`, `seen`, tab separated. `merge.sh` does not care who wrote it.
+
+### Conventions
+
+- Bash: portable macOS tools only, no `jq`/Python dependency, quote everything, keep files under
+  ~60 lines; the scripts run every second, so avoid launching heavy processes.
+- TypeScript: no npm dependencies, `node:` builtins only, keep the no-secret/no-path rule.
+- Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). One logical change per commit.
+- Never commit machine-specific data: absolute paths, hostnames, usernames, tokens, `items.json`
+  backups, logs or anything from `~/.cache/opencode-touchbar/`.
+
+### Pull requests
+
+1. Fork, branch from `main` (`feat/limits-reset-time`), keep the diff small.
+2. Say what you verified and how — a widget change needs the three states above (idle, busy,
+   permission), because the Touch Bar itself cannot be unit-tested.
+3. If you touched `items.json` output, include the old/new item JSON that changes.
+4. Screenshots are welcome but redact project names and anything else you consider private.
+5. Do not bump versions or reformat unrelated files.
+
+### Reporting an issue
+
+Include: macOS version, MTMR version (`brew list --cask mtmr`), OpenCode version, which widget is
+wrong, and the raw output of that script:
+
+```sh
+bash ~/.local/share/opencode-touchbar/state.sh | cat -v
+ls -la ~/.cache/opencode-touchbar
+```
+
+Redact paths, project names and anything from your sessions before pasting.
+
+### Conduct
+
+Be decent and specific. Bug reports about "it doesn't work" are fine; the output above makes them
+actionable. No harassment, no publishing other people's data.
+
 ## Uninstall
 
 ```sh
